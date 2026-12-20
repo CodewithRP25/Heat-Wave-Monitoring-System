@@ -1,5 +1,5 @@
-# Wi-Fi credentials
-hardware/wifi_test/secrets.h
+# Device secrets (WiFi is now set via WiFiManager, so this holds the API key)
+**/secrets.h
 
 # Environment variables and database credentials
 .env
