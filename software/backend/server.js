@@ -4,9 +4,15 @@ const connectDB = require("./db");
 const SensorData = require("./models/SensorData");
 
 const app = express();
-const PORT = 3000;
+const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
+app.use("/api/sensor-data", (req, res, next) => {
+  if (req.method === "POST" && req.get("x-api-key") !== process.env.API_KEY) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  next();
+});
 app.use(express.static(path.join(__dirname, "../frontend")));
 
 app.get("/", (req, res) => {
