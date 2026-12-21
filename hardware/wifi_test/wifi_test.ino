@@ -88,7 +88,7 @@
 #define DHTTYPE DHT11
 
 // Your laptop's IPv4 (ip -4 addr), port 3000 (relay skipped)
-const char* serverUrl = "http://192.168.0.128:3000/api/sensor-data";
+const char* serverUrl = "http://heat-wave-monitoring-system.onrender.com/api/sensor-data";
 
 DHT dht(DHTPIN, DHTTYPE);
 
