@@ -1,12 +1,43 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Heat Wave Monitoring System</title>
 
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
+
+    .alert {
+      padding: 16px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: bold;
+      margin-bottom: 20px;
+    }
+
+    .alert.ok {
+      background: #12372f;
+      color: #16c79a;
+    }
+
+    .alert.warn {
+      background: #4a3a0a;
+      color: #ffc857;
+    }
+
+    .alert.danger {
+      background: #5a1515;
+      color: #ff6b6b;
+    }
+
+    .alert.offline {
+      background: #2a2f36;
+      color: #a9bdcc;
+    }
 
     body {
       margin: 0;
@@ -21,8 +52,14 @@
       border-bottom: 2px solid #16c79a;
     }
 
-    header h1 { margin: 0 0 8px; }
-    header p { color: #a9bdcc; margin-bottom: 0; }
+    header h1 {
+      margin: 0 0 8px;
+    }
+
+    header p {
+      color: #a9bdcc;
+      margin-bottom: 0;
+    }
 
     main {
       max-width: 1100px;
@@ -48,7 +85,10 @@
       border: 1px solid #25465d;
     }
 
-    .label { color: #a9bdcc; font-size: 16px; }
+    .label {
+      color: #a9bdcc;
+      font-size: 16px;
+    }
 
     .value {
       font-size: 42px;
@@ -56,9 +96,14 @@
       margin: 18px 0;
     }
 
-    .unit { font-size: 18px; color: #a9bdcc; }
+    .unit {
+      font-size: 18px;
+      color: #a9bdcc;
+    }
 
-    h2 { margin-top: 35px; }
+    h2 {
+      margin-top: 35px;
+    }
 
     .table-wrap {
       overflow-x: auto;
@@ -67,15 +112,21 @@
       padding: 12px;
     }
 
-    table { width: 100%; border-collapse: collapse; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
 
-    th, td {
+    th,
+    td {
       padding: 13px;
       text-align: left;
       border-bottom: 1px solid #25465d;
     }
 
-    th { color: #16c79a; }
+    th {
+      color: #16c79a;
+    }
 
     footer {
       text-align: center;
@@ -93,6 +144,7 @@
 
   <main>
     <div class="status" id="status">Connecting to backend...</div>
+    <div class="alert offline" id="alert">Waiting for data...</div>
 
     <section class="cards">
       <div class="card">
@@ -127,7 +179,9 @@
           </tr>
         </thead>
         <tbody id="readings">
-          <tr><td colspan="4">Waiting for readings...</td></tr>
+          <tr>
+            <td colspan="4">Waiting for readings...</td>
+          </tr>
         </tbody>
       </table>
     </div>
@@ -138,6 +192,7 @@
   </footer>
 
   <script>
+    const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     async function updateDashboard() {
       const status = document.getElementById("status");
 
@@ -155,6 +210,23 @@
         }
 
         const latest = records[0];
+        const t = Number(latest.temperature);
+        const ageMin = (Date.now() - new Date(latest.timestamp)) / 60000;
+        const box = document.getElementById("alert");
+
+        if (ageMin > 2) {
+          box.className = "alert offline";
+          box.textContent = "⚪ Sensor offline: last reading " + Math.round(ageMin) + " min ago";
+        } else if (t >= 40) {
+          box.className = "alert danger";
+          box.textContent = "🔴 DANGER: " + t.toFixed(1) + " °C, heat wave conditions";
+        } else if (t >= 35) {
+          box.className = "alert warn";
+          box.textContent = "🟠 WARNING: " + t.toFixed(1) + " °C, dangerously hot";
+        } else {
+          box.className = "alert ok";
+          box.textContent = "🟢 Normal: " + t.toFixed(1) + " °C";
+        }
 
         document.getElementById("temperature").textContent =
           Number(latest.temperature).toFixed(1);
@@ -168,7 +240,7 @@
         document.getElementById("readings").innerHTML =
           records.map(record => `
             <tr>
-              <td>${record.device_id || "ESP32_01"}</td>
+              <td>${esc(record.device_id || "ESP32_01")}</td>
               <td>${Number(record.temperature).toFixed(1)} °C</td>
               <td>${Number(record.humidity).toFixed(1)}%</td>
               <td>${new Date(record.timestamp).toLocaleString()}</td>
@@ -187,4 +259,5 @@
     setInterval(updateDashboard, 5000);
   </script>
 </body>
+
 </html>
