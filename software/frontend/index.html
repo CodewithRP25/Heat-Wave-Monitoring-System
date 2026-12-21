@@ -46,6 +46,8 @@
       color: #f1f5f9;
     }
 
+    summary { cursor: pointer; font-size: 24px; font-weight: bold; margin: 35px 0 15px; }
+    
     header {
       padding: 25px;
       background: #102b40;
@@ -166,9 +168,28 @@
       </div>
     </section>
 
-    <h2>Recent Sensor Readings</h2>
+    <details>
+      <summary>Recent Sensor Readings</summary>
 
-    <div class="table-wrap">
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Device</th>
+              <th>Temperature</th>
+              <th>Humidity</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody id="readings">
+            <tr>
+              <td colspan="4">Waiting for readings...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+    <!-- <div class="table-wrap">
       <table>
         <thead>
           <tr>
@@ -184,7 +205,7 @@
           </tr>
         </tbody>
       </table>
-    </div>
+    </div> -->
   </main>
 
   <footer>
